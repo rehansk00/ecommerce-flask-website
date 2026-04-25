@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Order Confirmed — NexaGadget{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="success-wrap">
+        <div class="success-icon">✓</div>
+        <h1>Order Confirmed!</h1>
+        <p>Thank you for your purchase. Your order <strong>#{{ order['id'] }}</strong> has been placed successfully.</p>
+        <p class="order-status-pill status-{{ order['status'] }}">{{ order['status']|title }}</p>
+        <div class="success-actions">
+            <a href="{{ url_for('shop.order_detail', order_id=order['id']) }}" class="btn btn-primary">View Order</a>
+            <a href="{{ url_for('shop.products') }}" class="btn btn-ghost">Continue Shopping</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

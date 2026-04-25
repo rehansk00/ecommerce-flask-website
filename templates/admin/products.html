@@ -1,0 +1,61 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Products — Admin{% endblock %}
+
+{% block content %}
+<div class="admin-page-header">
+    <div>
+        <h1>Products</h1>
+        <p>{{ products|length }} total products</p>
+    </div>
+    <a href="{{ url_for('admin.add_product') }}" class="btn btn-primary">+ Add Product</a>
+    <form action="{{ url_for('admin.delete_all_products') }}" method="post" style="display:inline; margin-left: 10px;"
+          onsubmit="return confirm('Delete ALL products? This cannot be undone!')">
+        <button type="submit" class="btn btn-danger">Delete All Products</button>
+    </form>
+</div>
+
+<div class="admin-card">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Featured</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td>
+                    <img src="{{ product_image_url(product['image']) }}"
+                         alt="{{ product['name'] }}"
+                         class="table-thumb"
+                         loading="lazy"
+                         onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/products/placeholder.jpg') }}'">
+                </td>
+                <td><strong>{{ product['name'] }}</strong></td>
+                <td>{{ product['category_name'] or '—' }}</td>
+                <td>{{ currency_symbol }}{{ "%.2f"|format(product['price']) }}</td>
+                <td>
+                    <span class="badge badge-{% if product['stock'] == 0 %}cancelled{% elif product['stock'] < 10 %}pending{% else %}delivered{% endif %}">
+                        {{ product['stock'] }}
+                    </span>
+                </td>
+                <td>{% if product['featured'] %}✓{% else %}—{% endif %}</td>
+                <td class="table-actions">
+                    <a href="{{ url_for('admin.edit_product', product_id=product['id']) }}" class="btn btn-ghost btn-sm">Edit</a>
+                    <form action="{{ url_for('admin.delete_product', product_id=product['id']) }}" method="post" style="display:inline"
+                          onsubmit="return confirm('Delete {{ product['name'] }}? This cannot be undone.')">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

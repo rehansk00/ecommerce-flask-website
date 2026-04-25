@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Return & Refund Policy — NexaGadget{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 720px; padding: 2rem 1.5rem 4rem;">
+    <h1 class="page-header-title">Return & Refund Policy</h1>
+
+    <div class="policy-content">
+        <h3>Returns</h3>
+        <p>You may request a return within <strong>7 days</strong> of receiving your order. Items must be unused and in original packaging. To start a return, go to your order details and click &quot;Request Return / Refund&quot;.</p>
+
+        <h3>Refunds</h3>
+        <p>Once we receive and inspect the returned item, we will process your refund within <strong>5–7 business days</strong>. Refunds will be credited to your original payment method or as store credit, depending on the case.</p>
+
+        <h3>Shipping for Returns</h3>
+        <p>For eligible returns, we will provide return shipping instructions. In some cases, return shipping may be at the customer’s expense unless the return is due to our error or a defective product.</p>
+
+        <h3>Non-returnable Items</h3>
+        <p>Certain items (e.g. perishables, personal care) may not be eligible for return. Please check the product page or contact us for details.</p>
+
+        <h3>Contact</h3>
+        <p>For questions about returns or refunds, use the &quot;Request Return / Refund&quot; form on your order page or contact our support team.</p>
+    </div>
+
+    <p style="margin-top: 2rem;">
+        <a href="{{ url_for('shop.products') }}" class="btn btn-ghost">← Back to Shop</a>
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order['id'] }} — NexaGadget{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="page-title-wrap">
+        <h1>Order #{{ order['id'] }}</h1>
+        <span class="order-status-pill status-{{ order['status'] }}">{{ order['status']|title }}</span>
+    </div>
+
+    <!-- Order tracking timeline -->
+    <div class="order-tracking">
+        <h3>Track your order</h3>
+        <ul class="tracking-steps">
+            <li class="track-step {% if order['status'] in ['pending', 'processing', 'shipped', 'delivered'] %}done{% endif %}">
+                <span class="track-dot"></span>
+                <span class="track-label">Order Placed</span>
+            </li>
+            <li class="track-step {% if order['status'] in ['processing', 'shipped', 'delivered'] %}done{% endif %} {% if order['status'] == 'processing' %}current{% endif %}">
+                <span class="track-dot"></span>
+                <span class="track-label">Processing</span>
+            </li>
+            <li class="track-step {% if order['status'] in ['shipped', 'delivered'] %}done{% endif %} {% if order['status'] == 'shipped' %}current{% endif %}">
+                <span class="track-dot"></span>
+                <span class="track-label">Shipped</span>
+            </li>
+            <li class="track-step {% if order['status'] == 'delivered' %}done current{% endif %} {% if order['status'] == 'cancelled' %}cancelled{% endif %}">
+                <span class="track-dot"></span>
+                <span class="track-label">{% if order['status'] == 'cancelled' %}Cancelled{% else %}Delivered{% endif %}</span>
+            </li>
+        </ul>
+    </div>
+
+    <div class="order-detail-grid">
+        <div class="order-items-wrap">
+            <h3>Items</h3>
+            {% for item in items %}
+            <div class="order-item-row">
+                <img src="{{ product_image_url(item['image']) }}"
+                     alt="{{ item['name'] }}" class="order-item-img"
+                     onerror="this.src='{{ url_for('static', filename='images/products/placeholder.jpg') }}'">
+                <div class="order-item-info">
+                    <span class="order-item-name">{{ item['name'] }}</span>
+                    <span class="order-item-qty">Qty: {{ item['quantity'] }}</span>
+                </div>
+                <span class="order-item-price">{{ currency_symbol }}{{ "%.2f"|format(item['price'] * item['quantity']) }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="order-summary-wrap">
+            <h3>Details</h3>
+            <div class="detail-row"><span>Date</span><span>{{ order['created_at'][:10] }}</span></div>
+            <div class="detail-row"><span>Status</span><span>{{ order['status']|title }}</span></div>
+            <div class="detail-row"><span>Payment</span><span>{{ order['payment_method']|upper }}</span></div>
+            <div class="detail-row"><span>Total</span><strong>{{ currency_symbol }}{{ "%.2f"|format(order['total']) }}</strong></div>
+            <h3 style="margin-top:1.5rem;">Delivery Address</h3>
+            <p>{{ order['shipping_name'] }}<br>
+               {{ order['shipping_address'] }}<br>
+               {{ order['shipping_city'] }}, {{ order['shipping_zip'] }}</p>
+
+            <!-- Return & Refund -->
+            <div class="return-refund-block">
+                <h3>Return & Refund</h3>
+                <p>Not satisfied? You can request a return or refund within 7 days of delivery.</p>
+                <a href="{{ url_for('shop.return_refund_policy') }}" class="btn btn-ghost btn-sm">View Policy</a>
+                {% if order['status'] == 'delivered' %}
+                <a href="{{ url_for('shop.request_return', order_id=order['id']) }}" class="btn btn-ghost btn-sm">Request Return / Refund</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top:2rem;">
+        <a href="{{ url_for('shop.orders') }}" class="btn btn-ghost">← Back to Orders</a>
+    </div>
+</div>
+{% endblock %}

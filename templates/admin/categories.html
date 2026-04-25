@@ -1,0 +1,47 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Categories — Admin{% endblock %}
+
+{% block content %}
+<div class="admin-page-header">
+    <div>
+        <h1>Categories</h1>
+        <p>{{ categories|length }} categor{{ 'ies' if categories|length != 1 else 'y' }}</p>
+    </div>
+    <a href="{{ url_for('admin.add_category') }}" class="btn btn-primary">+ Add Category</a>
+</div>
+
+<div class="admin-card">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Slug</th>
+                <th>Products</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cat in categories %}
+            <tr>
+                <td><strong>{{ cat['name'] }}</strong></td>
+                <td><code class="slug-cell">{{ cat['slug'] }}</code></td>
+                <td>{{ cat['product_count'] }}</td>
+                <td class="table-actions">
+                    <a href="{{ url_for('admin.edit_category', category_id=cat['id']) }}" class="btn btn-ghost btn-sm">Edit</a>
+                    <form action="{{ url_for('admin.delete_category', category_id=cat['id']) }}" method="post" style="display:inline"
+                          onsubmit="return confirm('Delete this category? Products in it will become uncategorized.');">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if not categories %}
+<div class="admin-empty">
+    <p>No categories yet. <a href="{{ url_for('admin.add_category') }}">Add your first category</a>.</p>
+</div>
+{% endif %}
+{% endblock %}

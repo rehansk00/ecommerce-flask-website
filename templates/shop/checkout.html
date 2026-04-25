@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — NexaGadget{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-title-wrap">
+        <h1>Checkout</h1>
+        <p>Add your delivery address and place order. Buy Now items are already in your cart.</p>
+    </div>
+
+    <div class="checkout-layout">
+        <!-- Shipping Form -->
+        <div class="checkout-form-wrap">
+            <form action="{{ url_for('shop.checkout') }}" method="post" id="checkoutForm">
+                <div class="form-section">
+                    <h3>Delivery Address</h3>
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label for="name">Full Name *</label>
+                            <input type="text" id="name" name="name" class="form-input" required placeholder="Your full name">
+                        </div>
+                        <div class="form-group full">
+                            <label for="address">Street Address *</label>
+                            <input type="text" id="address" name="address" class="form-input" required placeholder="House no., building, street, area">
+                        </div>
+                        <div class="form-group">
+                            <label for="city">City *</label>
+                            <input type="text" id="city" name="city" class="form-input" required placeholder="City">
+                        </div>
+                        <div class="form-group">
+                            <label for="zip">ZIP / PIN Code *</label>
+                            <input type="text" id="zip" name="zip" class="form-input" required placeholder="PIN code">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Payment Method</h3>
+                    <div class="payment-options">
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="cod" checked>
+                            <span class="payment-label">
+                                <strong>Cash on Delivery</strong>
+                                <small>Pay when you receive</small>
+                            </span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="card">
+                            <span class="payment-label">
+                                <strong>Credit / Debit Card</strong>
+                                <small>Simulated — no real charge</small>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-full place-order-btn">
+                    Place Order — {{ currency_symbol }}{{ "%.2f"|format(total if total >= free_delivery_min else total + shipping_fee) }}
+                </button>
+            </form>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="checkout-summary">
+            <h3>Order Summary</h3>
+            <div class="checkout-items">
+                {% for item in cart_items %}
+                <div class="checkout-item">
+                    <img src="{{ product_image_url(item['image']) }}"
+                         alt="{{ item['name'] }}" class="checkout-item-img"
+                         onerror="this.src='{{ url_for('static', filename='images/products/placeholder.jpg') }}'">
+                    <div class="checkout-item-info">
+                        <span class="checkout-item-name">{{ item['name'] }}</span>
+                        <span class="checkout-item-qty">× {{ item['quantity'] }}</span>
+                    </div>
+                    <span class="checkout-item-price">{{ currency_symbol }}{{ "%.2f"|format(item['price'] * item['quantity']) }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>{{ currency_symbol }}{{ "%.2f"|format(total) }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Shipping</span>
+                <span>{% if total >= free_delivery_min %}Free{% else %}{{ currency_symbol }}{{ "%.2f"|format(shipping_fee) }}{% endif %}</span>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-row summary-total">
+                <span>Total</span>
+                <span>{{ currency_symbol }}{{ "%.2f"|format(total if total >= free_delivery_min else total + shipping_fee) }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

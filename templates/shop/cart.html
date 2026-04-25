@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Cart — NexaGadget{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-title-wrap">
+        <h1>Your Cart</h1>
+    </div>
+
+    {% if cart_items %}
+    <div class="cart-layout">
+        <!-- Cart Items -->
+        <div class="cart-items">
+            {% for item in cart_items %}
+            <div class="cart-item" id="cart-item-{{ item['id'] }}">
+                <a href="{{ url_for('shop.product_detail', product_id=item['product_id']) }}">
+                    <img src="{{ product_image_url(item['image']) }}"
+                         alt="{{ item['name'] }}" class="cart-item-img"
+                         onerror="this.src='{{ url_for('static', filename='images/products/placeholder.jpg') }}'">
+                </a>
+                <div class="cart-item-info">
+                    <a href="{{ url_for('shop.product_detail', product_id=item['product_id']) }}" class="cart-item-name">{{ item['name'] }}</a>
+                    <p class="cart-item-price">{{ currency_symbol }}{{ "%.2f"|format(item['price']) }}</p>
+                </div>
+                <div class="cart-item-actions">
+                    <form action="{{ url_for('shop.update_cart') }}" method="post" class="qty-update-form">
+                        <input type="hidden" name="cart_id" value="{{ item['id'] }}">
+                        <div class="qty-control-sm">
+                            <button type="button" class="qty-btn-sm" onclick="adjustCartQty(this, -1, {{ item['stock'] }})">−</button>
+                            <input type="number" name="quantity" value="{{ item['quantity'] }}"
+                                   min="1" max="{{ item['stock'] }}" class="qty-input-sm"
+                                   onchange="this.form.submit()">
+                            <button type="button" class="qty-btn-sm" onclick="adjustCartQty(this, 1, {{ item['stock'] }})">+</button>
+                        </div>
+                    </form>
+                    <p class="cart-item-subtotal">{{ currency_symbol }}{{ "%.2f"|format(item['price'] * item['quantity']) }}</p>
+                    <form action="{{ url_for('shop.remove_from_cart', cart_id=item['id']) }}" method="post">
+                        <button type="submit" class="remove-btn" title="Remove">✕</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Order Summary -->
+        <div class="cart-summary">
+            <h3>Order Summary</h3>
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>{{ currency_symbol }}{{ "%.2f"|format(total) }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Shipping</span>
+                <span>{% if total >= free_delivery_min %}Free{% else %}{{ currency_symbol }}{{ "%.2f"|format(shipping_fee) }}{% endif %}</span>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-row summary-total">
+                <span>Total</span>
+                <span>{{ currency_symbol }}{{ "%.2f"|format(total if total >= free_delivery_min else total + shipping_fee) }}</span>
+            </div>
+            <a href="{{ url_for('shop.checkout') }}" class="btn btn-primary btn-full btn-lg">Proceed to Checkout</a>
+            <a href="{{ url_for('shop.products') }}" class="btn btn-ghost btn-full" style="margin-top:0.75rem;">Continue Shopping</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">◎</div>
+        <h3>Your cart is empty</h3>
+        <p>Looks like you haven't added anything yet.</p>
+        <a href="{{ url_for('shop.products') }}" class="btn btn-primary">Start Shopping</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function adjustCartQty(btn, delta, maxStock) {
+    const form = btn.closest('.qty-update-form');
+    const input = form.querySelector('input[name="quantity"]');
+    const newVal = parseInt(input.value) + delta;
+    if (newVal >= 1 && newVal <= maxStock) {
+        input.value = newVal;
+        form.submit();
+    } else if (newVal < 1) {
+        if (confirm('Remove this item from cart?')) form.submit();
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}{{ product['name'] }} — NexaGadget{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('shop.index') }}">Home</a>
+        <span>/</span>
+        <a href="{{ url_for('shop.products') }}">Shop</a>
+        <span>/</span>
+        <span>{{ product['name'] }}</span>
+    </nav>
+
+    <div class="product-detail-grid">
+        <!-- Product Image -->
+        <div class="product-detail-image">
+            <img src="{{ product_image_url(product['image']) }}"
+                 alt="{{ product['name'] }}"
+                 class="detail-img"
+                 loading="lazy"
+                 onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/products/placeholder.jpg') }}'">
+        </div>
+
+        <!-- Product Info -->
+        <div class="product-detail-info">
+            <span class="product-category">{{ product['category_name'] or 'General' }}</span>
+            <h1 class="detail-title">{{ product['name'] }}</h1>
+            <p class="detail-price">{{ currency_symbol }}{{ "%.2f"|format(product['price']) }}</p>
+
+            <p class="detail-description">{{ product['description'] or 'No description available.' }}</p>
+
+            <div class="stock-info {% if product['stock'] < 5 %}low-stock{% endif %}">
+                {% if product['stock'] > 0 %}
+                    {% if product['stock'] < 5 %}
+                    ⚡ Only {{ product['stock'] }} left in stock!
+                    {% else %}
+                    ✓ In Stock ({{ product['stock'] }} available)
+                    {% endif %}
+                {% else %}
+                ✗ Out of Stock
+                {% endif %}
+            </div>
+
+            {% if product['stock'] > 0 %}
+            <form action="{{ url_for('shop.add_to_cart') }}" method="post" class="add-to-cart-form">
+                <input type="hidden" name="product_id" value="{{ product['id'] }}">
+                <div class="qty-control">
+                    <label for="quantity">Quantity</label>
+                    <div class="qty-input-wrap">
+                        <button type="button" class="qty-btn" onclick="adjustQty(-1)">−</button>
+                        <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ product['stock'] }}" class="qty-input">
+                        <button type="button" class="qty-btn" onclick="adjustQty(1)">+</button>
+                    </div>
+                </div>
+                <div class="detail-actions">
+                    <button type="submit" class="btn btn-primary btn-lg btn-full add-cart-btn">
+                        Add to Cart
+                    </button>
+                    <form action="{{ url_for('shop.buy_now', product_id=product['id']) }}" method="post" class="buy-now-form" style="margin-top:0.5rem;">
+                        <input type="hidden" name="quantity" id="buy-now-qty" value="1">
+                        <button type="submit" class="btn btn-ghost btn-lg btn-full btn-buy-now">
+                            Buy Now
+                        </button>
+                    </form>
+                </div>
+            </form>
+            {% endif %}
+
+            <div class="product-meta">
+                <span>Category: <strong>{{ product['category_name'] or 'General' }}</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    {% if related %}
+    <section class="related-section">
+        <h2>You Might Also Like</h2>
+        <div class="product-grid">
+            {% for p in related %}
+            <div class="product-card">
+                <div class="product-image-wrap">
+                    <a href="{{ url_for('shop.product_detail', product_id=p['id']) }}">
+                        <img src="{{ product_image_url(p['image']) }}"
+                             alt="{{ p['name'] }}" class="product-image"
+                             onerror="this.src='{{ url_for('static', filename='images/products/placeholder.jpg') }}'">
+                    </a>
+                    <div class="product-overlay">
+                        <form action="{{ url_for('shop.add_to_cart') }}" method="post">
+                            <input type="hidden" name="product_id" value="{{ p['id'] }}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-primary quick-add-btn">Add to Cart</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <a href="{{ url_for('shop.product_detail', product_id=p['id']) }}" class="product-name">{{ p['name'] }}</a>
+                        <span class="product-price">{{ currency_symbol }}{{ "%.2f"|format(p['price']) }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+
+<script>
+function adjustQty(delta) {
+    const input = document.getElementById('quantity');
+    const buyNowQty = document.getElementById('buy-now-qty');
+    const newVal = parseInt(input.value) + delta;
+    const max = parseInt(input.max);
+    if (newVal >= 1 && newVal <= max) {
+        input.value = newVal;
+        if (buyNowQty) buyNowQty.value = newVal;
+    }
+}
+document.getElementById('quantity').addEventListener('change', function() {
+    const b = document.getElementById('buy-now-qty');
+    if (b) b.value = this.value;
+});
+</script>
+{% endblock %}

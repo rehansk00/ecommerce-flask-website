@@ -1,0 +1,67 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Order #{{ order['id'] }} — Admin{% endblock %}
+
+{% block content %}
+<div class="admin-page-header">
+    <div>
+        <h1>Order #{{ order['id'] }}</h1>
+        <span class="badge badge-{{ order['status'] }}">{{ order['status']|title }}</span>
+    </div>
+    <a href="{{ url_for('admin.orders') }}" class="btn btn-ghost">← Orders</a>
+</div>
+
+<div class="admin-grid-2">
+    <div class="admin-card">
+        <div class="admin-card-header"><h3>Items</h3></div>
+        <table class="admin-table">
+            <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr></thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item['name'] }}</td>
+                    <td>{{ item['quantity'] }}</td>
+                    <td>{{ currency_symbol }}{{ "%.2f"|format(item['price']) }}</td>
+                    <td>{{ currency_symbol }}{{ "%.2f"|format(item['price'] * item['quantity']) }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="total-row">
+                    <td colspan="3"><strong>Total</strong></td>
+                    <td><strong>{{ currency_symbol }}{{ "%.2f"|format(order['total']) }}</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div>
+        <div class="admin-card">
+            <div class="admin-card-header"><h3>Customer</h3></div>
+            <div class="detail-block">
+                <div class="detail-row"><span>Name</span><span>{{ order['user_name'] }}</span></div>
+                <div class="detail-row"><span>Email</span><span>{{ order['email'] }}</span></div>
+            </div>
+        </div>
+
+        <div class="admin-card" style="margin-top:1rem;">
+            <div class="admin-card-header"><h3>Shipping</h3></div>
+            <div class="detail-block">
+                <p>{{ order['shipping_name'] }}<br>
+                {{ order['shipping_address'] }}<br>
+                {{ order['shipping_city'] }}, {{ order['shipping_zip'] }}</p>
+                <div class="detail-row"><span>Payment</span><span>{{ order['payment_method']|upper }}</span></div>
+            </div>
+        </div>
+
+        <div class="admin-card" style="margin-top:1rem;">
+            <div class="admin-card-header"><h3>Update Status</h3></div>
+            <form action="{{ url_for('admin.update_order_status', order_id=order['id']) }}" method="post" class="status-form">
+                <select name="status" class="form-input">
+                    {% for s in ['pending', 'processing', 'shipped', 'delivered', 'cancelled'] %}
+                    <option value="{{ s }}" {% if order['status'] == s %}selected{% endif %}>{{ s|title }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary" style="margin-top:0.75rem;">Update</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Request Return / Refund — Order #{{ order['id'] }}{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 520px; padding: 2rem 1.5rem 4rem;">
+    <h1 class="page-header-title">Request Return / Refund</h1>
+    <p>Order #{{ order['id'] }} — {{ currency_symbol }}{{ "%.2f"|format(order['total']) }}</p>
+
+    <form action="" method="post" class="form-section" style="margin-top: 1.5rem;">
+        <div class="form-group full">
+            <label for="type">Request type</label>
+            <select id="type" name="type" class="form-input" required>
+                <option value="return">Return (exchange or refund after we receive the item)</option>
+                <option value="refund">Refund only</option>
+            </select>
+        </div>
+        <div class="form-group full">
+            <label for="reason">Reason (optional)</label>
+            <textarea id="reason" name="reason" class="form-input form-textarea" rows="4" placeholder="Describe the issue or reason for your request..."></textarea>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Submit Request</button>
+            <a href="{{ url_for('shop.order_detail', order_id=order['id']) }}" class="btn btn-ghost">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}NexaGadget — Curated Modern Shop{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <span class="hero-tag">New Collection 2024</span>
+        <h1 class="hero-title">Curated for<br><em>Modern Living</em></h1>
+        <p class="hero-subtitle">Thoughtfully designed essentials that elevate your everyday.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('shop.products') }}" class="btn btn-primary btn-lg">Shop Now</a>
+            <a href="{{ url_for('shop.products') }}?featured=1" class="btn btn-ghost btn-lg">Explore</a>
+        </div>
+    </div>
+    <div class="hero-visual">
+        <div class="hero-blob"></div>
+    </div>
+</section>
+
+<!-- Category Pills -->
+<section class="categories-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Shop by Category</h2>
+        </div>
+        <div class="category-pills">
+            {% for cat in categories %}
+            <a href="{{ url_for('shop.products') }}?category={{ cat['slug'] }}" class="category-pill">
+                {{ cat['name'] }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="featured-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Featured Products</h2>
+            <a href="{{ url_for('shop.products') }}" class="section-link">View All →</a>
+        </div>
+        <div class="product-grid">
+            {% for product in featured %}
+            <div class="product-card product-card--clickable" data-id="{{ product['id'] }}">
+                <div class="product-image-wrap">
+                    <a href="{{ url_for('shop.product_detail', product_id=product['id']) }}" class="product-image-link" aria-label="View {{ product['name'] }}">
+                        <img src="{{ product_image_url(product['image']) }}"
+                             alt="{{ product['name'] }}"
+                             class="product-image"
+                             onerror="this.src='{{ url_for('static', filename='images/products/placeholder.jpg') }}'">
+                    </a>
+                    <div class="product-overlay">
+                        <form action="{{ url_for('shop.add_to_cart') }}" method="post" class="quick-add-form">
+                            <input type="hidden" name="product_id" value="{{ product['id'] }}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-primary quick-add-btn">Add to Cart</button>
+                        </form>
+                        <form action="{{ url_for('shop.buy_now', product_id=product['id']) }}" method="post" class="quick-buy-form">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-ghost quick-buy-btn">Buy Now</button>
+                        </form>
+                    </div>
+                    {% if product['stock'] < 5 %}
+                    <span class="badge-low-stock">Low Stock</span>
+                    {% endif %}
+                </div>
+                <div class="product-info">
+                    <span class="product-category">{{ product['category_name'] or 'Uncategorized' }}</span>
+                    <a href="{{ url_for('shop.product_detail', product_id=product['id']) }}" class="product-name">{{ product['name'] }}</a>
+                    <div class="product-price-wrap">
+                        <span class="product-price">{{ currency_symbol }}{{ "%.2f"|format(product['price']) }}</span>
+                    </div>
+                    <p class="product-delivery-info">FREE delivery on orders over {{ currency_symbol }}{{ free_delivery_min }}</p>
+                    <p class="product-stock-info {% if product['stock'] < 5 %}low{% endif %}">
+                        {% if product['stock'] > 0 %}
+                            {% if product['stock'] < 5 %}Only {{ product['stock'] }} left in stock{% else %}In Stock{% endif %}
+                        {% else %}
+                            Out of Stock
+                        {% endif %}
+                    </p>
+                    {% if product['stock'] > 0 %}
+                    <div class="product-card-actions">
+                        <form action="{{ url_for('shop.add_to_cart') }}" method="post" class="quick-add-form card-action-form">
+                            <input type="hidden" name="product_id" value="{{ product['id'] }}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-primary btn-sm btn-card-add">Add to Cart</button>
+                        </form>
+                        <form action="{{ url_for('shop.buy_now', product_id=product['id']) }}" method="post" class="card-action-form">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-ghost btn-sm btn-card-buy">Buy Now</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                    <a href="{{ url_for('shop.product_detail', product_id=product['id']) }}" class="product-view-detail">View product details →</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Value Props -->
+<section class="value-props">
+    <div class="container">
+        <div class="props-grid">
+            <div class="prop-item">
+                <div class="prop-icon">✦</div>
+                <h3>Free Shipping</h3>
+                <p>On all orders over {{ currency_symbol }}{{ free_delivery_min }}</p>
+            </div>
+            <div class="prop-item">
+                <div class="prop-icon">◈</div>
+                <h3>Easy Returns</h3>
+                <p>30-day hassle-free returns</p>
+            </div>
+            <div class="prop-item">
+                <div class="prop-icon">◉</div>
+                <h3>Secure Payment</h3>
+                <p>100% secure transactions</p>
+            </div>
+            <div class="prop-item">
+                <div class="prop-icon">⬡</div>
+                <h3>Quality Assured</h3>
+                <p>Every product hand-curated</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

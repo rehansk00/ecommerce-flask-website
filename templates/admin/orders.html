@@ -1,0 +1,49 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Orders — Admin{% endblock %}
+
+{% block content %}
+<div class="admin-page-header">
+    <div>
+        <h1>Orders</h1>
+        <p>{{ orders|length }} order{{ 's' if orders|length != 1 else '' }}{% if status_filter %} — {{ status_filter|title }}{% endif %}</p>
+    </div>
+    <div class="admin-orders-toolbar">
+        <span class="filter-label">Filter by status:</span>
+        <a href="{{ url_for('admin.orders') }}" class="btn btn-ghost btn-sm {% if not status_filter %}active{% endif %}">All</a>
+        {% for s in ['pending', 'processing', 'shipped', 'delivered', 'cancelled'] %}
+        <a href="{{ url_for('admin.orders', status=s) }}" class="btn btn-ghost btn-sm {% if status_filter == s %}active{% endif %}">{{ s|title }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="admin-card">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Customer</th>
+                <th>Email</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>#{{ order['id'] }}</td>
+                <td>{{ order['user_name'] }}</td>
+                <td>{{ order['email'] }}</td>
+                <td>{{ order['item_count'] }}</td>
+                <td>{{ currency_symbol }}{{ "%.2f"|format(order['total']) }}</td>
+                <td><span class="badge badge-{{ order['status'] }}">{{ order['status']|title }}</span></td>
+                <td>{{ order['created_at'][:10] }}</td>
+                <td><a href="{{ url_for('admin.order_detail', order_id=order['id']) }}" class="btn btn-ghost btn-sm">View</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

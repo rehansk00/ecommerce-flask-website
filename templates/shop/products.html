@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Shop — NexaGadget{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>All Products</h1>
+        <p>{{ products|length }} items available</p>
+    </div>
+</div>
+
+<div class="container shop-layout">
+    <!-- Filters Sidebar -->
+    <aside class="filters-sidebar">
+        <h3 class="filter-title">Categories</h3>
+        <div class="filter-list">
+            <a href="{{ url_for('shop.products') }}{% if search %}?q={{ search }}{% endif %}"
+               class="filter-item {% if not selected_category %}active{% endif %}">All</a>
+            {% for cat in categories %}
+            <a href="{{ url_for('shop.products') }}?category={{ cat['slug'] }}{% if search %}&q={{ search }}{% endif %}"
+               class="filter-item {% if selected_category == cat['slug'] %}active{% endif %}">
+                {{ cat['name'] }}
+            </a>
+            {% endfor %}
+        </div>
+    </aside>
+
+    <!-- Products Area -->
+    <div class="products-area">
+        <!-- Toolbar -->
+        <div class="products-toolbar">
+            <form action="{{ url_for('shop.products') }}" method="get" class="search-form-bar">
+                <input type="text" name="q" value="{{ search }}" placeholder="Search products..." class="bar-search-input">
+                {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+            <div class="sort-wrap">
+                <select name="sort" id="sortSelect" class="sort-select" onchange="applySortFilter(this)">
+                    <option value="newest" {% if sort=='newest' %}selected{% endif %}>Newest</option>
+                    <option value="price_asc" {% if sort=='price_asc' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_desc" {% if sort=='price_desc' %}selected{% endif %}>Price: High to Low</option>
+                    <option value="name" {% if sort=='name' %}selected{% endif %}>Name A-Z</option>
+                </select>
+            </div>
+        </div>
+
+        {% if products %}
+        <div class="product-grid">
+            {% for product in products %}
+            <div class="product-card product-card--clickable">
+                <div class="product-image-wrap">
+                    <a href="{{ url_for('shop.product_detail', product_id=product['id']) }}" class="product-image-link" aria-label="View {{ product['name'] }}">
+                        <img src="{{ product_image_url(product['image']) }}"
+                             alt="{{ product['name'] }}"
+                             class="product-image"
+                             loading="lazy"
+                             onerror="this.src='{{ url_for('static', filename='images/products/placeholder.jpg') }}'">
+                    </a>
+                    <div class="product-overlay">
+                        <form action="{{ url_for('shop.add_to_cart') }}" method="post" class="quick-add-form">
+                            <input type="hidden" name="product_id" value="{{ product['id'] }}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-primary quick-add-btn">Add to Cart</button>
+                        </form>
+                        <form action="{{ url_for('shop.buy_now', product_id=product['id']) }}" method="post" class="quick-buy-form">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-ghost quick-buy-btn">Buy Now</button>
+                        </form>
+                    </div>
+                    {% if product['stock'] < 5 %}
+                    <span class="badge-low-stock">Low Stock</span>
+                    {% endif %}
+                </div>
+                <div class="product-info">
+                    <span class="product-category">{{ product['category_name'] or 'General' }}</span>
+                    <a href="{{ url_for('shop.product_detail', product_id=product['id']) }}" class="product-name">{{ product['name'] }}</a>
+                    <div class="product-price-wrap">
+                        <span class="product-price">{{ currency_symbol }}{{ "%.2f"|format(product['price']) }}</span>
+                    </div>
+                    <p class="product-delivery-info">FREE delivery on orders over {{ currency_symbol }}{{ free_delivery_min }}</p>
+                    <p class="product-stock-info {% if product['stock'] < 5 %}low{% endif %}">
+                        {% if product['stock'] > 0 %}
+                            {% if product['stock'] < 5 %}Only {{ product['stock'] }} left in stock{% else %}In Stock{% endif %}
+                        {% else %}
+                            Out of Stock
+                        {% endif %}
+                    </p>
+                    {% if product['stock'] > 0 %}
+                    <div class="product-card-actions">
+                        <form action="{{ url_for('shop.add_to_cart') }}" method="post" class="quick-add-form card-action-form">
+                            <input type="hidden" name="product_id" value="{{ product['id'] }}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-primary btn-sm btn-card-add">Add to Cart</button>
+                        </form>
+                        <form action="{{ url_for('shop.buy_now', product_id=product['id']) }}" method="post" class="card-action-form">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-ghost btn-sm btn-card-buy">Buy Now</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                    <a href="{{ url_for('shop.product_detail', product_id=product['id']) }}" class="product-view-detail">View product details →</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">◎</div>
+            <h3>No products found</h3>
+            <p>Try adjusting your search or browse all categories.</p>
+            <a href="{{ url_for('shop.products') }}" class="btn btn-primary">Browse All</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function applySortFilter(sel) {
+    const url = new URL(window.location);
+    url.searchParams.set('sort', sel.value);
+    window.location = url.toString();
+}
+</script>
+{% endblock %}
